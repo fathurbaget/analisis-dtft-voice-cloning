@@ -77,4 +77,6 @@ Selisih rata-rata rasio energi di atas 4 kHz hanya sekitar 0,046 poin persentase
 
 ## Penulis
 
-*(Isi nama, NIM, dan kelas/institusi)*
+- Muhammad Fathur Rossi (25031554026)
+- Hilman Fauzi Ifriyanto (25031554136)
+- Muhammad Naufal 'Azmii Prasetyo (25031554229)
