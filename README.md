@@ -1,13 +1,12 @@
-# analisis-dtft-voice-cloning
 # Analisis Spektrum Magnitudo berbasis DTFT untuk Deteksi Audio Voice Cloning guna Pencegahan Penipuan Daring
 
-Proyek Pengolahan Sinyal Digital (PSD) yang membandingkan karakteristik rekaman suara asli dan suara hasil *voice cloning*, terutama rasio energi pada frekuensi di atas 4 kHz. DTFT dihitung secara numerik menggunakan FFT.
+Proyek Pengolahan Sinyal Digital (PSD) yang membandingkan karakteristik rekaman suara asli dan suara hasil *voice cloning*, dari sisi spektrum frekuensinya. DTFT dihitung secara numerik menggunakan FFT.
 
-# Link Dataset PSD
+# Link Dataset
+
 https://www.kaggle.com/datasets/kambingbersayaphitam/speech-dataset-of-human-and-ai-generated-voices
 
-Disini kita hanya menggunakan  10 sampel data fake dan real untuk pengujian analisis voice cloning.
-
+Disini kami menggunakan 10 sampel data fake dan real untuk analisis dtft voice cloning.
 ## Tahapan Analisis
 
 1. **Pra-pemrosesan**: audio dimuat sebagai mono 16 kHz, dinormalisasi ke rentang [-1, 1], lalu setiap pasangan dipotong mengikuti durasi terpendek.
@@ -15,7 +14,10 @@ Disini kita hanya menggunakan  10 sampel data fake dan real untuk pengujian anal
 3. **Simulasi kuantisasi ADC**: membandingkan SQNR 6-bit dan 16-bit pada sinyal asli.
 4. **Downsampling**: sinyal *clone* diturunkan ke 8 kHz (belum dipakai dalam perhitungan metrik).
 5. **Analisis spektrum**: FFT, verifikasi teorema Parseval, dan rasio energi di atas 4 kHz.
-6. **Visualisasi**: bentuk gelombang, spektrum magnitudo (dB), diagram batang, dan *boxplot*.
+6. **PSD metode Welch**: jendela Hann 4096 sampel, dinormalisasi terhadap daya total agar yang dibandingkan adalah bentuk spektrum.
+7. **Ekstraksi fitur spektral**: *centroid*, *rolloff* 95%, *flatness*, energi per pita, *drop* tepi 7,6–8 kHz, dan frekuensi *cutoff* -20 dB.
+8. **Uji statistik**: Wilcoxon *signed-rank*, *paired t-test*, dan Cohen's dz.
+9. **Visualisasi**: PSD, spektrogram, bentuk gelombang, spektrum magnitudo (dB), diagram batang, dan *boxplot*.
 
 ## Struktur Folder
 
@@ -41,20 +43,24 @@ pip install numpy pandas matplotlib scipy librosa jupyter
 
 ## Cara Menjalankan
 
-1. Siapkan folder `dataset/` sesuai struktur di atas. Jika dataset berbentuk `dataset.zip`, letakkan di folder yang sama dengan notebook.
+1. Siapkan folder `dataset/` sesuai struktur di atas.
 2. Buka notebook:
    ```bash
    jupyter notebook Notebook_Project_PSD.ipynb
    ```
-3. Jalankan semua sel secara berurutan.
-
-Jika folder `dataset/` sudah diekstrak, sel `unzip` boleh dilewati.
+3. Ubah lokasi dataset pada sel pemuatan file, karena notebook masih memakai *path* lokal komputer penulis:
+   ```python
+   folder_real = "dataset/Real"
+   folder_fake = "dataset/Fake"
+   ```
+4. Jalankan semua sel secara berurutan. Sel `unzip` dapat dilewati jika dataset sudah diekstrak (perintah tersebut tidak dikenali di Windows).
 
 ## Keluaran
 
 - Tabel rekapitulasi metrik per sampel
 - `rekap_analisis_psd.csv`
-- Grafik perbandingan suara asli dan *clone*
+- Selisih fitur spektral per sampel dan tabel hasil uji statistik
+- Grafik PSD, spektrogram, dan perbandingan suara asli dan *clone*
 
 ## Hasil
 
@@ -69,16 +75,28 @@ Pengujian dilakukan pada 10 pasangan rekaman (durasi sekitar 5–8 menit per rek
 
 Energi domain waktu dan domain frekuensi suara asli hampir identik, sesuai teorema Parseval.
 
+### Uji Statistik Fitur Spektral
+
+| Fitur | Asli | Clone | p Wilcoxon | Cohen's dz |
+|---|---|---|---|---|
+| *Drop* tepi 7,6–8 kHz (dB) | -12,54 | -15,00 | 0,0020 | -2,93 |
+| *Cutoff* -20 dB (Hz) | 7758,2 | 7750,4 | 0,0117 | -1,22 |
+
+Tujuh fitur lainnya (*centroid*, *rolloff* 95%, *flatness*, dan energi pada empat pita frekuensi) tidak berbeda signifikan (p > 0,05).
+
 ## Kesimpulan
 
-Selisih rata-rata rasio energi di atas 4 kHz hanya sekitar 0,046 poin persentase, jauh lebih kecil daripada variasi antarsampel. Rasio suara asli lebih tinggi pada 5 pasangan dan lebih rendah pada 5 pasangan lainnya. Dengan demikian, **pada dataset ini, metrik tersebut belum cukup untuk membedakan suara asli dari suara *clone***.
+- Rasio energi di atas 4 kHz **tidak cukup** untuk membedakan suara asli dan *clone*: selisih rata-ratanya hanya sekitar 0,046 poin persentase, dengan arah yang tidak konsisten antarsampel.
+- Indikator terkuat adalah ***drop* tepi 7,6–8 kHz**. Pada seluruh 10 pasangan, suara *clone* mengalami penurunan energi yang lebih dalam di dekat batas Nyquist, rata-rata sekitar 2,45 dB.
+- *Cutoff* -20 dB juga signifikan pada p < 0,05, tetapi selisihnya sangat kecil (sekitar 8 Hz) dan tidak lolos koreksi Bonferroni untuk 9 pengujian (p < 0,0056).
 
 ## Keterbatasan dan Pengembangan
 
 - Belum ada model atau ambang batas klasifikasi, sehingga proyek ini masih berupa analisis eksploratif, belum sistem deteksi.
 - Jumlah sampel masih sedikit (10 pasangan).
-- Spektrum dihitung atas seluruh rekaman. Analisis per *frame* (STFT) dapat dicoba.
-- Fitur lain seperti MFCC, LFCC, atau *spectral flatness* dapat dikombinasikan dengan pengklasifikasi.
+- Temuan *drop* tepi belum diuji pada pembicara, alat *voice cloning*, atau format kompresi lain.
+- Spektrogram baru dipakai untuk visualisasi. Fitur per *frame* (STFT) dapat dicoba.
+- Fitur lain seperti MFCC atau LFCC dapat dikombinasikan dengan pengklasifikasi.
 
 ## Penulis
 
