@@ -5,6 +5,7 @@ Proyek Pengolahan Sinyal Digital (PSD) yang membandingkan karakteristik rekaman 
 
 # Link Dataset PSD
 https://www.kaggle.com/datasets/kambingbersayaphitam/speech-dataset-of-human-and-ai-generated-voices
+
 Disini kita hanya menggunakan  10 sampel data fake dan real untuk pengujian analisis voice cloning.
 
 ## Tahapan Analisis
