@@ -3,6 +3,10 @@
 
 Proyek Pengolahan Sinyal Digital (PSD) yang membandingkan karakteristik rekaman suara asli dan suara hasil *voice cloning*, terutama rasio energi pada frekuensi di atas 4 kHz. DTFT dihitung secara numerik menggunakan FFT.
 
+# Link Dataset PSD
+https://www.kaggle.com/datasets/kambingbersayaphitam/speech-dataset-of-human-and-ai-generated-voices
+Disini kita hanya menggunakan  10 sampel data fake dan real untuk pengujian analisis voice cloning.
+
 ## Tahapan Analisis
 
 1. **Pra-pemrosesan**: audio dimuat sebagai mono 16 kHz, dinormalisasi ke rentang [-1, 1], lalu setiap pasangan dipotong mengikuti durasi terpendek.
